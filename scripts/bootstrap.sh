@@ -45,9 +45,9 @@ api() {
   if [ "$APPLY" = 1 ]; then
     echo "+ gh api -X $method $url${body:+ --input -}"
     if [ -n "$body" ]; then
-      printf '%s\n' "$body" | gh api -X "$method" "$url" --input -
+      printf '%s\n' "$body" | gh api -X "$method" "$url" --input - >/dev/null
     else
-      gh api -X "$method" "$url"
+      gh api -X "$method" "$url" >/dev/null
     fi
   else
     echo "+ gh api -X $method $url"
@@ -62,6 +62,7 @@ api PATCH "" '{"allow_squash_merge":true,"allow_merge_commit":false,"allow_rebas
 
 echo "== security features: secret scanning, push protection, Dependabot updates =="
 api PATCH "" '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}'
+api PUT "/vulnerability-alerts"
 api PUT "/automated-security-fixes"
 
 echo "== ruleset: main requires a PR and the ci + pr-title checks =="
